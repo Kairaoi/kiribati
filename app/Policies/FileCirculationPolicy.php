@@ -91,6 +91,14 @@ class FileCirculationPolicy
         ) {
             return true;
         }
+
+        if ($fileCirculation->activeAssignments()
+            ->where('officer_id', $user->id)
+            ->exists()
+        ) {
+            return true;
+        }
+
         return false;
     }
 

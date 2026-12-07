@@ -6,7 +6,6 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\National\Eregistry\FileAssignment;
 use App\Models\National\Eregistry\File;
 use App\Models\National\Eregistry\FileCirculation;
-use App\Models\National\Eregistry\DocumentOverlay;
 use App\Models\User;
 use App\Repositories\National\Eregistry\DivisionRepository;
 use App\Repositories\National\Eregistry\FileCirculationRepository;
@@ -14,11 +13,9 @@ use App\Repositories\National\Eregistry\FileRepository;
 use App\Repositories\National\Eregistry\OrganisationRepository;
 use App\Repositories\National\Eregistry\UserRepository;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\Storage;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Notification;
 use App\Notifications\OfficerAssignedNotification;
+use Illuminate\Support\Facades\DB;
 
 class FileAssignmentController extends Controller
 {
@@ -207,28 +204,45 @@ class FileAssignmentController extends Controller
     */
     public function complete(Request $request, $fileCirculationId)
     {
-        // dd($request->all());
         $validated = $request->validate([
             'assignee_comment' => 'required|string',
         ]);
-      
-        $fileAssignment = FileAssignment::where('file_circulation_id', $fileCirculationId)
-                                            ->where('officer_id', Auth::user()->id)
-                                            ->where('is_active', true)
-                                            ->firstOrFail();
 
-        // dd($fileAssignment);
-        if($fileAssignment->officer_id == Auth::user()->id) {
+        DB::transaction(function () use ($fileCirculationId, $validated) {
+            $fileCirculation = FileCirculation::query()
+                ->lockForUpdate()
+                ->findOrFail($fileCirculationId);
+
+            $assignments = FileAssignment::where(
+                'file_circulation_id',
+                $fileCirculation->id
+            );
+
+            $fileAssignment = (clone $assignments)
+                ->where('officer_id', Auth::id())
+                ->where('is_active', true)
+                ->firstOrFail();
+
             $fileAssignment->update([
                 'status' => 'complete',
                 'completed_at' => now(),
                 'assigned_officer_comment' => $validated['assignee_comment'],
             ]);
-            // dd($fileAssignment);
-            return back()->with('success', 'File marked as completed');
 
-        } else {
-            return back()->with('error', 'Invalid action or you are not assigned to this file');
-        }
+            $hasIncompleteAssignments = $assignments
+                ->where(function ($query) {
+                    $query->where('status', '!=', 'complete')
+                        ->orWhereNull('status');
+                })
+                ->exists();
+
+            if (! $hasIncompleteAssignments) {
+                $fileCirculation->update([
+                    'status' => 'complete',
+                ]);
+            }
+        });
+
+        return back()->with('success', 'Assignment marked as complete.');
     }
 }

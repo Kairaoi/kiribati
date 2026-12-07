@@ -43,6 +43,8 @@ class ExternalPartnerController extends Controller
      */
     public function getDataTables(Request $request)
     {
+         $this->authorize('viewAny', ExternalPartner::class);
+
         $organisationId = Auth::user()->organisation_id;
 
         $search = $request->get('search');
@@ -64,6 +66,8 @@ class ExternalPartnerController extends Controller
      */
     public function index()
     {
+        $this->authorize('viewAny', ExternalPartner::class);
+
         return view('national.eregistry.external_partners.index');
     }
 
@@ -73,10 +77,14 @@ class ExternalPartnerController extends Controller
      */
     public function create()
     {
+        $this->authorize('create', ExternalPartner::class);
 
         $organisations = $this->organisations->list();
+
         $organisationTypes = $this->organisation_types->list();
+
         $organisation = Auth::user()->organisation; // Get the ministry of the logged-in user
+
         return view('national.eregistry.external_partners.create', compact('organisations', 
                                                                            'organisationTypes',
                                                                            'organisation'));
@@ -87,6 +95,8 @@ class ExternalPartnerController extends Controller
      */
     public function store(ExternalStoreRequest $request)
     {
+        $this->authorize('create', ExternalPartner::class);
+
         $validated = $request->validated();
 
         //ensure that the user is not creating other ministries partners.
@@ -99,14 +109,15 @@ class ExternalPartnerController extends Controller
         return redirect()->route('registry.external-partners.index')->with('success', 'External partner created');
     }
 
+
     public function suggestions(Request $request)
     {
         $query = $request->q;
-        $orgId = Auth::user()->ministry_id;
+        $orgId = Auth::user()->organisation_id;
 
         return ExternalPartner::where('name', 'LIKE', "%{$query}%")
             ->where(function ($q) use ($orgId) {
-                $q->where('ministry_id', $orgId)
+                $q->where('organisation_id', $orgId)
                 ->orWhere('is_global', 1);
             })
             ->distinct()
@@ -120,6 +131,8 @@ class ExternalPartnerController extends Controller
      */
     public function show(ExternalPartner $externalPartner)
     {
+        $this->authorize('view', $externalPartner);
+
         $totalFiles = $externalPartner->files()
                                 ->where('organisation_id', $externalPartner->organisation_id)
                                 ->count();
@@ -141,9 +154,12 @@ class ExternalPartnerController extends Controller
      */
     public function edit(ExternalPartner $externalPartner)
     {
-        // dd($externalPartner);
+        $this->authorize('update', $externalPartner);
+
         $organisationPartners = $this->externalPartners->list(Auth::user()->organisation_id);
+
         $organisations = $this->organisations->list();
+
         $organisationTypes = $this->organisation_types->list();
     
         return view('national.eregistry.external_partners.edit', compact('externalPartner', 
@@ -158,6 +174,7 @@ class ExternalPartnerController extends Controller
      */
     public function update(Request $request, ExternalPartner $externalPartner)
     {
+        $this->authorize('update', $externalPartner);
 
         $validated = $request->validate([
             'name' => [

@@ -15,13 +15,13 @@
         </div>
     @endif
 
-    <form action="{{ route('registry.file-types.update', $fileType->id) }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('registry.file-types.update', $fileType->uuid) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
         <div class="bg-white shadow-sm rounded-2xl p-6 max-w-2xl mx-auto mt-4 mb-4">
 
             <h2 class="text-m font-semibold text-gray-800 mb-6">
-                <span class="text-cyan-600">Edit Ministry File Type</span>
+                <span class="text-cyan-600">Edit your organisation file type</span>
             </h2>
 
             <!-- File Type Name -->

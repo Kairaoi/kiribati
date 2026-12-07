@@ -82,6 +82,7 @@ class FileTypeRepository extends BaseRepository
         
         $query = $this->model->query()
             ->select(['file_types.id as id', 
+                      'file_types.uuid as uuid',
                       'file_types.name as file_type_name', 
                       'file_types.is_global as is_global',
                       'file_types.is_active as is_active', 

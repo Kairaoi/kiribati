@@ -6,13 +6,14 @@ namespace App\Models\National\Eregistry;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
-
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use OwenIt\Auditing\Contracts\Auditable;
 
 
 class Division extends Model implements Auditable
 { 
     use HasFactory;
+    use HasUuids;
     use \OwenIt\Auditing\Auditable;
 
     protected $table = 'divisions';
@@ -28,6 +29,29 @@ class Division extends Model implements Auditable
         'created_by',
         'updated_by',
     ];
+
+    protected $auditInclude = [
+        'organisation_id',
+        'name',
+        'location',
+        'is_active',
+        'hod_id',
+        'email',
+        'phone',
+        'created_by',
+        'updated_by',
+    ];
+
+    public function uniqueIds(): array
+    {
+        return ['uuid'];
+    }
+
+    
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
 
     public function organisation()
     {

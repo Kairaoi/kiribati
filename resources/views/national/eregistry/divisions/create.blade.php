@@ -21,15 +21,11 @@
              <div>
                 @if ($isSystemAdmin)
                     <div>
-                        <label
-                            for="ministry_id"
-                            class="mb-1 block text-sm font-medium text-gray-700"
-                        >
+                        <label for="ministry_id" class="mb-1 block text-sm font-medium text-gray-700">
                             Organisation
                         </label>
 
-                        <select
-                            name="organisation_id"
+                        <select name="organisation_id"
                             id="organisation_id"
                             required
                             class="mt-1 text-sm block w-full rounded-md border-gray-300
@@ -39,12 +35,8 @@
                             <option value="">Select organisation</option>
 
                             @foreach ($organisations as $organisation)
-                                <option
-                                    value="{{ $organisation->id }}"
-                                    @selected(
-                                        old('organisation_id') == $organisation->id
-                                    )
-                                >
+                                <option value="{{ $organisation->id }}"
+                                    @selected( old('organisation_id') == $organisation->id)>
                                     {{ $organisation->name }}
                                 </option>
                             @endforeach
@@ -58,9 +50,7 @@
                     </div>
                 @else
                     <div>
-                        <label
-                            class="mb-1 block text-sm font-medium text-gray-700"
-                        >
+                        <label class="mb-1 block text-sm font-medium text-gray-700">
                             Organisation
                         </label>
 
@@ -87,11 +77,6 @@
             <div>
                 <label for="name" class="block text-sm font-medium text-gray-700">Division Name: <span class="text-red-600">*</span></label>
                 <input type="text" name="name" id="name" value="{{ old('name') }}" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-cyan-500 focus:ring-cyan-500 sm:text-sm" required>
-            </div>
-
-            <div>
-                <label for="description" class="block text-sm font-medium text-gray-700">Description:</label>
-                <textarea name="description" id="description" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-cyan-500 focus:ring-cyan-500 sm:text-sm">{{ old('description') }}</textarea>
             </div>
 
             <div>

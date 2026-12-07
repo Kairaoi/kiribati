@@ -445,6 +445,8 @@ class FileController extends Controller
                                 ->where('organisation_id', $organisationId)
                                 ->first();
 
+        $isRegistry = auth()->user()->hasRole('registry');
+
         $usersWithDivision = $this->users->getUsersDivision();
 
         $divisionUsers = $this->users->getDivisionUsers(Auth::user()->division_id);
@@ -477,6 +479,7 @@ class FileController extends Controller
                                                              'divisionUsers',
                                                              'memoRecipients',
                                                              'hod',
+                                                             'isRegistry',
                                                              'dispatchedMinistries'));
     }
 
@@ -1360,7 +1363,6 @@ class FileController extends Controller
                 new ReviewOfficerPendingReviewNotification($fileCirculation)
             );
         }
-
 
         return redirect()->route('registry.files.index')->with('success', 'File submitted for SRO review.');
     }

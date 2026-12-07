@@ -8,3 +8,4 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 
+// Route::get('/v1/correspondence/{uuid}/status', CorrespondenceStatusController::class)->whereUuid('uuid')->middleware('auth:sanctum');

@@ -60,6 +60,7 @@
             <thead class="bg-gray-50 text-gray-600 text-sm uppercase tracking-wide">
                 <tr>
                     <th>ID</th>
+                    <th>UUID</th>
                     <th>FILE TYPE NAME</th>
                     <th>CODE</th>
                     <th>SCOPE</th>
@@ -307,6 +308,7 @@ $(document).ready(function() {
        },
        columns: [
            { data: 'id', visible: false },
+           { data: 'uuid', visible: false },
            { data: 'file_type_name' },
            { data: 'code'},
            {
@@ -361,7 +363,7 @@ $(document).ready(function() {
                 searchable: false,
                 render: function (data, type, row) {
                     let buttons = `
-                        <a href="/registry/file-types/${row.id}"
+                        <a href="/registry/file-types/${row.uuid}"
                             class="inline-flex items-center justify-center rounded-md p-2 transition"
                             title="View"
                             aria-label="View file type">
@@ -376,7 +378,7 @@ $(document).ready(function() {
                         buttons += `
                             <button
                                 type="button"
-                                data-id="${row.id}"
+                                data-id="${row.uuid}"
                                 class="deactivate-action inline-flex items-center justify-center rounded-md p-2 transition"
                                 title="Deactivate"
                                 aria-label="Deactivate file type">
@@ -387,7 +389,7 @@ $(document).ready(function() {
                         buttons += `
                             <button
                                 type="button"
-                                data-id="${row.id}"
+                                data-id="${row.uuid}"
                                 class="activate-action inline-flex items-center justify-center rounded-md p-2 transition"
                                 title="Activate"
                                 aria-label="Activate file type">
@@ -398,14 +400,21 @@ $(document).ready(function() {
 
                     if (Number(row.files_count) === 0 && canManage) {
                         buttons += `
+                            <a href="/registry/file-types/${row.uuid}/edit"
+                                class="inline-flex items-center justify-center rounded-md p-2 transition"
+                                title="View"
+                                aria-label="Edit file type">
+                                <i class="fa fa-edit text-sm"></i>
+                            </a>
                             <button
                                 type="button"
-                                data-id="${row.id}"
+                                data-id="${row.uuid}"
                                 class="delete-action inline-flex items-center justify-center rounded-md p-2 transition"
                                 title="Delete"
                                 aria-label="Delete file type">
                                 <i class="fa fa-trash text-sm"></i>
                             </button>
+
                         `;
                     }
 
@@ -434,7 +443,7 @@ $(document).ready(function() {
                         className: 'excel-export-btn',
                         title: 'File types',
                         exportOptions: {
-                            columns: ':not(:last-child)'
+                            columns: ':visible:not(.no-export)'
                         }
                     },
                     {
@@ -443,7 +452,7 @@ $(document).ready(function() {
                         className: 'pdf-export-btn',
                         title: 'File types',
                         exportOptions: {
-                            columns: ':not(:last-child)'
+                            columns: ':visible:not(.no-export)'
                         }
                     }
                 ]

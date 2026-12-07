@@ -5,10 +5,12 @@ namespace App\Models\National\Eregistry;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use OwenIt\Auditing\Contracts\Auditable;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 
 class FileType extends Model implements Auditable
 {
     use HasFactory;
+    use HasUuids;
     use \OwenIt\Auditing\Auditable;
 
     protected $table = 'file_types';
@@ -26,6 +28,16 @@ class FileType extends Model implements Auditable
         'is_global' => 'boolean',
         'is_active' => 'boolean'
     ];
+
+    public function uniqueIds(): array
+    {
+        return ['uuid'];
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
 
     
     public function files()

@@ -53,6 +53,7 @@
             <thead class="bg-gray-50 text-gray-600 text-sm uppercase tracking-wide">
                 <tr>
                     <th>NAME</th>
+                    <th>UUID</th>
                     <th>Type</th>
                     <th>Email</th>
                     <th>Phone</th>
@@ -312,6 +313,7 @@ $(document).ready(function() {
        },
        columns: [
             { data: 'name', name:'external_partners.id'},
+            { data: 'uuid', visible: false },
             { data: 'organisation_type_name', name:'organisation_types.name'},
             { data: 'email', name:'external_partners.email'},
             { data: 'phone', name:'external_partners.phone'},
@@ -340,14 +342,14 @@ $(document).ready(function() {
                 searchable: false,
                 render: function (data, type, row) {
                     let buttons = `
-                        <a href="/registry/external-partners/${row.id}"
+                        <a href="/registry/external-partners/${row.uuid}"
                             class="inline-flex items-center justify-center rounded-md p-2 transition focus:outline-none"
                             title="View"
                             aria-label="View file type">
                             <i class="fa fa-eye text-sm"></i>
                         </a>
 
-                        <a href="/registry/external-partners/${row.id}/edit"
+                        <a href="/registry/external-partners/${row.uuid}/edit"
                             class="inline-flex items-center justify-center rounded-md p-2 transition focus:outline-none"
                             title="Edit"
                             aria-label="Edit file type">
@@ -361,7 +363,7 @@ $(document).ready(function() {
                         buttons += `
                             <button
                                 type="button"
-                                data-id="${row.id}"
+                                data-id="${row.uuid}"
                                 class="deactivate-action inline-flex items-center justify-center rounded-md p-2 transition"
                                 title="Deactivate"
                                 aria-label="Deactivate">
@@ -372,7 +374,7 @@ $(document).ready(function() {
                         buttons += `
                             <button
                                 type="button"
-                                data-id="${row.id}"
+                                data-id="${row.uuid}"
                                 class="activate-action inline-flex items-center justify-center rounded-md p-2 text-green-600 transition hover:bg-green-50 hover:text-green-800 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
                                 title="Activate"
                                 aria-label="Activate">
@@ -385,7 +387,7 @@ $(document).ready(function() {
                         buttons += `
                             <button
                                 type="button"
-                                data-id="${row.id}"
+                                data-id="${row.uuid}"
                                 class="delete-action inline-flex items-center justify-center rounded-md p-2 transition hover:bg-red-50"
                                 title="Delete"
                                 aria-label="Delete">
@@ -414,7 +416,7 @@ $(document).ready(function() {
                 className: 'excel-export-btn',
                 title: 'External Partners',
                 exportOptions: {
-                    columns: ':not(:last-child)'
+                    columns: ':visible:not(.no-export)'
                 }
             },
             {
@@ -423,7 +425,7 @@ $(document).ready(function() {
                 className: 'pdf-export-btn',
                 title: 'External Partners',
                 exportOptions: {
-                    columns: ':not(:last-child)'
+                    columns: ':visible:not(.no-export)'
                 }
             }
         ]
@@ -546,11 +548,11 @@ $(document).ready(function() {
 
    function route(name, id) {
       return {
-          'registry.external-partners.show': "{{ route('registry.external-partners.show', ':id') }}".replace(':id', id),
-          'registry.external-partners.edit': "{{ route('registry.external-partners.edit', ':id') }}".replace(':id', id),
+          'registry.external-partners.show': "{{ route('registry.external-partners.show', ':uuid') }}".replace(':id', id),
+          'registry.external-partners.edit': "{{ route('registry.external-partners.edit', ':uuid') }}".replace(':id', id),
           'registry.external-partners.deactivate': "{{ route('registry.external-partners.deactivate', ':id') }}".replace(':id', id),
           'registry.external-partners.activate': "{{ route('registry.external-partners.activate', ':id') }}".replace(':id', id),
-          'registry.external-partners.destroy': "{{ route('registry.external-partners.destroy', ':id') }}".replace(':id', id)
+          'registry.external-partners.destroy': "{{ route('registry.external-partners.destroy', ':uuid') }}".replace(':id', id)
       }[name];
    }
 });

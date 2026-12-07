@@ -83,6 +83,7 @@ class DivisionRepository extends BaseRepository
 
         $query = $this->model->query()
             ->select(['divisions.id as id', 
+                      'divisions.uuid as uuid', 
                       'divisions.name as division_name', 
                       'divisions.location as location', 
                       'divisions.is_active as is_active',
