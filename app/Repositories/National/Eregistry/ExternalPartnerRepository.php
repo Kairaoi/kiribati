@@ -84,6 +84,7 @@ class ExternalPartnerRepository extends BaseRepository
     public function getForDataTable($organisationId, $search = '', $order_by = 'id', $sort = 'asc')
     {
         $query = $this->model()::query()->select(['external_partners.id as id',
+                                                  'external_partners.uuid as uuid',
                                                  'external_partners.name as name', 
                                                  'organisation_types.name as organisation_type_name',
                                                  'external_partners.email as email',

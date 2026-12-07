@@ -60,6 +60,7 @@
         <table id="divisionsTable" class="bg-gray-50 text-gray-800 divide-y text-sm divide-gray-200 stripe">
             <thead>
                 <tr>
+                    <th class="uppercase">Uuid</th>
                     <th class="uppercase">Organisation</th>
                     <th class="uppercase">Name</th>
                     <th class="uppercase">Head of Division</th>
@@ -291,6 +292,7 @@ $(document).ready(function() {
             }
         },
         columns: [
+            { data: 'uuid', name: 'divisions.uuid', visible: false },
             { data: 'org.name', name: 'organisations.name' },
             { data: 'division_name', name: 'divisions.name' },
             { data: 'hod_name', defaultContent: '-' },
@@ -311,17 +313,17 @@ $(document).ready(function() {
                 render(data, type, row) {
 
                     let actions = `
-                        <a href="/registry/divisions/${row.id}" 
+                        <a href="/registry/divisions/${row.uuid}" 
                             class="text-purple-600 hover:text-purple-800 transition ms-3">
                             View
                         </a>
 
-                        <a href="/registry/divisions/${row.id}/edit" 
+                        <a href="/registry/divisions/${row.uuid}/edit" 
                             class="text-blue-600 hover:text-blue-800 transition ms-3">
                             Edit
                         </a>
 
-                        <a href="/registry/divisions/${row.id}/assign-hod" 
+                        <a href="/registry/divisions/${row.uuid}/assign-hod" 
                             class="text-emerald-600 hover:text-emerald-800 transition ms-3">
                             Assign HOD
                         </a>
@@ -330,7 +332,7 @@ $(document).ready(function() {
                     if (row.can_delete) {
                         actions += `
                             <button class="inline-flex items-center justify-center hover:text-red-600 transition ms-3 delete-action" 
-                                    data-id="${row.id}" 
+                                    data-id="${row.uuid}" 
                                     title="Delete">
                                 <i class="fa fa-trash text-sm"></i>
                             </button>
@@ -362,7 +364,7 @@ $(document).ready(function() {
                 className: 'excel-export-btn',
                 title: 'Divisions',
                 exportOptions: {
-                    columns: ':not(:last-child)'
+                    columns: ':visible:not(.no-export)'
                 }
             },
             {
@@ -371,7 +373,7 @@ $(document).ready(function() {
                 className: 'pdf-export-btn',
                 title: 'Divisions',
                 exportOptions: {
-                    columns: ':not(:last-child)'
+                    columns: ':visible:not(.no-export)'
                 }
             }
         ]

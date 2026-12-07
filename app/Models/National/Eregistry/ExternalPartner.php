@@ -6,11 +6,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use OwenIt\Auditing\Contracts\Auditable;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 
 class ExternalPartner extends Model implements Auditable
 {
     
-    use HasFactory;
+    use HasFactory, HasUuids;
     use \OwenIt\Auditing\Auditable;
 
     protected $table = 'external_partners';
@@ -31,6 +32,16 @@ class ExternalPartner extends Model implements Auditable
     protected $casts = [
         'is_active' => 'boolean'
     ];
+
+    public function uniqueIds(): array
+    {
+        return ['uuid'];
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
 
     public function organisationType()
     {

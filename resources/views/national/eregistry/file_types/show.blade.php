@@ -76,10 +76,10 @@
                 <dd class="sm:col-span-2 text-sm text-gray-900">{{ $fileType->name }}</dd>
             </div>
 
-            <div class="col-span-2 sm:grid sm:grid-cols-3 sm:gap-4 py-2 border-b">
+            {{-- <div class="col-span-2 sm:grid sm:grid-cols-3 sm:gap-4 py-2 border-b">
                 <dt class="font-semibold text-sm text-gray-700">Description:</dt>
                 <dd class="sm:col-span-2 text-sm text-gray-900">{{ $fileType->description }}</dd>
-            </div>
+            </div> --}}
 
             <div class="col-span-2 sm:grid sm:grid-cols-3 sm:gap-4 py-2 border-b">
                 <dt class="font-semibold text-sm text-gray-700">Status:</dt>

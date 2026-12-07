@@ -28,6 +28,10 @@
     </x-slot>
 
     <x-slot name="actions">
+        <x-action-message class="me-3 text-green-700" on="saved">
+            {{ __('Password updated successfully.') }}
+        </x-action-message>
+        
         <x-action-message class="me-3" on="saved">
             {{ __('Saved.') }}
         </x-action-message>

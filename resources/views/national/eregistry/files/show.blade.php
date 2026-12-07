@@ -279,11 +279,18 @@
                             
                             @can('viewAssignments', $circulation)
                                     <p class="text-sm text-gray-500">Assigned Officers</p>
+                                    @php
+                                        $visibleAssignments = $circulation?->activeAssignments ?? collect();
+
+                                        if (! $canViewAllAssignments) {
+                                            $visibleAssignments = $visibleAssignments->where('officer_id', auth()->id());
+                                        }
+                                    @endphp
 
                                     @if($circulation && $circulation->activeAssignments->isNotEmpty())
                                         <div class="list-disc list-inside text-gray-900 text-sm font-semibold space-y-2">
-                                            @foreach($circulation->activeAssignments as $index => $assignment)
-                                                @if(!$assignment->reassigned_from)
+                                            @foreach($circulation->activeAssignments as $index => $assignment) 
+                                                @if(!$assignment->reassigned_from && ($assignment->officer->id == auth()->user()->id))
                                                     <div class="mt-1 flex justify-between items-start rounded-lg border border-gray-200 bg-white p-3 hover:shadow-sm transition">
                                                         <div>
                                                             <div class="text-gray-900 font-medium">
@@ -840,10 +847,10 @@
                                                 </label>
                                                 <textarea name="comment"
                                                     required 
-                                                    rows="3"
+                                                    rows="2"
                                                     class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-cyan-500 focus:ring focus:ring-cyan-200"
-                                                    placeholder="Write your review comment...">{{ old('comment') }}
-                                                </textarea>
+                                                    placeholder="Write your review comment..."
+                                                    >{{ old('comment') }}</textarea>
                                             </div>
                                             <div class="mt-6">
                                                 <label for="assignedOfficers" class="block text-md font-medium text-gray-700 mb-2">
@@ -1091,7 +1098,7 @@
                                                 name="assignee_comment"
                                                 id="assignee_comment"                   
                                                 rows="2"
-                                                class="mt-1 block w-full border-gray-300 shadow-sm focus:border-cyan-500 focus:ring-cyan-500"
+                                                class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-cyan-500 focus:ring-cyan-500"
                                             >{{ old('assignee_comment') }}</textarea>
                                             @error('assignee_comment')
                                                 <p class="mt-2 text-sm text-red-600">
@@ -1100,7 +1107,7 @@
                                             @enderror
                                         </div>
                                         <button type="submit"
-                                            class="bg-emerald-400 hover:bg-emerald-500 font-semibold py-3 px-4 rounded-md shadow-sm transition duration-200">
+                                            class="bg-emerald-400 hover:bg-emerald-500 font-semibold py-2 text-white px-4 rounded-md shadow-sm transition duration-200">
                                             Mark as Complete
                                         </button>
                                     </form>
@@ -1270,10 +1277,11 @@
                                             Comment
                                         </label>
                                         <textarea name="comment"
-                                                rows="3"
+                                                required
+                                                rows="2"
                                                 class="w-full rounded-lg border-gray-300 text-sm shadow-sm text-gray-700 focus:border-cyan-500 focus:ring-cyan-500"
                                                 placeholder="Write your review comment..."
-                                                required
+                                                
                                         >{{ old('comment') }}</textarea>
                                         @error('comment')
                                             <p class="mt-1 text-sm text-red-600"    >{{ $message }}</p>

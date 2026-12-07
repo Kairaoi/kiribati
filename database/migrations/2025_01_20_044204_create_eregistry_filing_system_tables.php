@@ -11,6 +11,7 @@ class CreateEregistryFilingSystemTables extends Migration
         // Create file_types table
         Schema::create('file_types', function (Blueprint $table) {
             $table->id();
+            $table->uuid('uuid')->unique();
             $table->string('name');
             $table->boolean('is_global')->default(false);
             $table->boolean('is_active')->default(true);
@@ -69,6 +70,7 @@ class CreateEregistryFilingSystemTables extends Migration
     
         Schema::create('external_partners', function (Blueprint $table) {
             $table->id();
+            $table->uuid('uuid')->unique();
             $table->string('name');
             $table->text('location')->nullable();
             $table->string('phone')->nullable();
@@ -87,6 +89,7 @@ class CreateEregistryFilingSystemTables extends Migration
 
         Schema::create('divisions', function (Blueprint $table) {
             $table->id();
+            $table->uuid('uuid')->unique();
             $table->string('name');
             $table->string('location');
             $table->string('phone')->nullable();
@@ -116,6 +119,7 @@ class CreateEregistryFilingSystemTables extends Migration
 
         Schema::create('units', function (Blueprint $table) {
             $table->id();
+            $table->uuid('uuid')->unique();
             $table->string('name');
             $table->foreignId('division_id')->constrained('divisions');
             $table->foreignId('organisation_id')->constrained('organisations');

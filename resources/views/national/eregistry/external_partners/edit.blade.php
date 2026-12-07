@@ -15,7 +15,7 @@
         </div>
     @endif
 
-    <form action="{{ route('registry.external-partners.update', $externalPartner->id) }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('registry.external-partners.update', $externalPartner) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
  

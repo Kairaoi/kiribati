@@ -108,6 +108,8 @@ class DivisionController extends Controller
      */
     public function store(DivisionStoreRequest $request)
     {
+        $this->authorize('create', Division::class);
+
         $validated = $request->validated();
 
         if (auth()->user()->hasRole('registry')) {
@@ -119,6 +121,7 @@ class DivisionController extends Controller
         return redirect()->route('registry.divisions.index')->with('success', 'Division created.');
     }
 
+
     /**
      * Display the specified resource.
      *
@@ -127,13 +130,16 @@ class DivisionController extends Controller
      */
     public function show(Division $division)
     {
+        $this->authorize('view', $division);
 
-        // $this->authorize('view', $division);
         $isRegistry = auth()->user()->hasRole('registry');
+
         $isSystemAdmin = auth()->user()->hasRole('system-admin');
+        
         return view('national.eregistry.divisions.show', compact('division', 'isRegistry', 'isSystemAdmin'));
     }
 
+    
     /**
      * Show the form for editing the specified resource.
      *
@@ -143,7 +149,7 @@ class DivisionController extends Controller
     public function edit(Division $division)
     {
 
-        $this->authorize('create', Division::class);
+        $this->authorize('update', $division);
         
         $isSystemAdmin = auth()->user()->hasRole('system-admin');
 
@@ -168,6 +174,7 @@ class DivisionController extends Controller
      */
     public function update(DivisionUpdateRequest $request, Division $division)
     {
+        $this->authorize('update', $division);
 
         $validated = $request->validated();
 
@@ -184,7 +191,8 @@ class DivisionController extends Controller
     
     public function assignHod(Division $division)
     {
-        
+        $this->authorize('assignHod', $division);
+
         $users = $this->users->getDivisionUsers($division->id);
 
         return view('national.eregistry.divisions.assignHod', compact('division', 'users'));
@@ -194,6 +202,8 @@ class DivisionController extends Controller
 
     public function updateHod(Request $request, Division $division)
     {
+         $this->authorize('assignHod', $division);
+
         $validated = $request->validate([
             'hod_id' => ['required', 'exists:users,id'],
         ]);

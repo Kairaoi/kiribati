@@ -17,6 +17,7 @@ services:
             - vite_assets:/var/www/html/public/build
             - ./docker/php/uploads.ini:/usr/local/etc/php/conf.d/zz-uploads.ini:ro
             - dms-uploads:/var/www/html/storage/app/public
+            - ./storage/logs:/var/www/html/storage/logs
         logging:
             driver: json-file
             options:
@@ -53,6 +54,8 @@ services:
         options:
             max-size: "10m"
             max-file: "3"
+        volumes:
+            - ./storage/logs:/var/www/html/storage/logs
 
     nginx:
         image: nginx:alpine
