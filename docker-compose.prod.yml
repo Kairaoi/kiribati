@@ -1,5 +1,6 @@
 services:
     app:
+        image: eregistry-app:production
         env_file:
             - .env
         container_name: eregistry-app
@@ -50,10 +51,10 @@ services:
             - mysql
         stop_grace_period: 90s
         logging:
-        driver: json-file
-        options:
-            max-size: "10m"
-            max-file: "3"
+            driver: json-file
+            options:
+                max-size: "10m"
+                max-file: "3"
         volumes:
             - ./storage/logs:/var/www/html/storage/logs
 
