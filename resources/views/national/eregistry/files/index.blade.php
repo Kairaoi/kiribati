@@ -568,6 +568,8 @@
                                     badgeClass = 'bg-yellow-200 text-xs text-slate-700 px-2 py-1 rounded-full font-semibold';
                                 } else if (data === 'Reviewed') {
                                     badgeClass = 'bg-green-300 text-xs text-slate-700 px-2 py-1 rounded-full font-semibold';
+                                } else if (data === 'Complete') {
+                                    badgeClass = 'bg-green-300 text-xs text-slate-700 px-2 py-1 rounded-full font-semibold';
                                 } else if (data === 'Received') {
                                     badgeClass = 'bg-blue-300 text-xs text-slate-700 px-2 py-1 rounded-full font-semibold';
                                 } else if (data === 'Cancelled') {
