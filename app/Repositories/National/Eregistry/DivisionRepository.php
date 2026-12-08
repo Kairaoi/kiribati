@@ -87,7 +87,8 @@ class DivisionRepository extends BaseRepository
                       'divisions.name as division_name', 
                       'divisions.location as location', 
                       'divisions.is_active as is_active',
-                      'organisations.name as org.name',
+                    //   'organisations.name as org.name',
+                      'organisations.code as org.code',
                       'divisions.created_at as created_at',
                       DB::raw("CONCAT(users.first_name, ' ', users.last_name) as hod_name"),
                       'divisions.updated_at as updated_at'])
@@ -110,7 +111,8 @@ class DivisionRepository extends BaseRepository
                     ->orWhereRaw(
                         "LOWER(CONCAT(users.first_name, ' ', users.last_name)) LIKE ?",
                         [$search]
-                    );
+                    )
+                    ->orWhereRaw('LOWER(organisations.code) LIKE ?', [$search]);
             });
         }
 

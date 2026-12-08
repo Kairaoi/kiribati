@@ -66,7 +66,7 @@
                     <th class="uppercase">Head of Division</th>
                     {{-- <th class="uppercase">Created At</th> --}}
                     <th class="uppercase">Updated At</th>
-                    <th class="uppercase">Actions</th>
+                    <th class="uppercase no-export">Actions</th>
                 </tr>
             </thead>
             <tbody></tbody> <!-- DataTable will populate this -->
@@ -293,7 +293,7 @@ $(document).ready(function() {
         },
         columns: [
             { data: 'uuid', name: 'divisions.uuid', visible: false },
-            { data: 'org.name', name: 'organisations.name' },
+            { data: 'org.code', name: 'organisations.code' },
             { data: 'division_name', name: 'divisions.name' },
             { data: 'hod_name', defaultContent: '-' },
             { data: 'updated_at', 
@@ -362,7 +362,7 @@ $(document).ready(function() {
                 extend: 'excelHtml5',
                 text: '<i class="fas fa-file-excel me-1"></i> Excel',
                 className: 'excel-export-btn',
-                title: 'Divisions',
+                title: 'DMS Divisions',
                 exportOptions: {
                     columns: ':visible:not(.no-export)'
                 }
@@ -371,7 +371,7 @@ $(document).ready(function() {
                 extend: 'pdfHtml5',
                 text: '<i class="fas fa-file-pdf me-1"></i> PDF',
                 className: 'pdf-export-btn',
-                title: 'Divisions',
+                title: 'DMS Divisions',
                 exportOptions: {
                     columns: ':visible:not(.no-export)'
                 }

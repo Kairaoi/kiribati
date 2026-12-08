@@ -66,7 +66,7 @@
                     <th>SCOPE</th>
                     <th>UPDATED AT</th>
                     <th>STATUS</th>
-                    <th class="w-28">Actions</th>
+                    <th class="w-28 no-export">Actions</th>
                 </tr>
             </thead>
             <tbody class="divide-y"></tbody> <!-- DataTable will populate this -->
