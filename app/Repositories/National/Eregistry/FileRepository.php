@@ -188,10 +188,6 @@ class FileRepository extends BaseRepository
                     ->orWhereNotNull('fc.id');
             });
 
-        } else if ($this->userHasRole($user, ['system-admin', 'admin']) && 
-            !$this->userHasRole($user, ['registry', 'user', 'review-officer', 'ufs'])) {
-                $query->whereRaw('1 = 0');
-
         } else if ($this->userHasRole($user, 'registry')) {
             $query->where(function ($query) use ($userOrgId, $user) {
                 $query->where(function ($organisationFiles) use ($userOrgId) {
@@ -200,6 +196,7 @@ class FileRepository extends BaseRepository
                             $scope->where('files.organisation_id', $userOrgId)
                                 ->orWhere('fc.to_organisation_id', $userOrgId);
                         })
+                        //show active files - not closed and filed files
                         ->whereIn('files.status', [
                             'Pending Dispatch',
                             'Pending SRO Review',
@@ -215,7 +212,7 @@ class FileRepository extends BaseRepository
                 });
             });
 
-        } else if ($this->userHasRole($user, ['user'])) {
+        } else if ($this->userHasRole($user, ['user', 'hod'])) {
             $query->where(function ($q) use ($user) {
                 $q->where(function ($assigned) use ($user) {
                     $assigned->where('fa.officer_id', $user->id);
@@ -237,6 +234,8 @@ class FileRepository extends BaseRepository
                     $hodReview->where('fc.hod_reviewer', $user->id);
                 });
             });
+        } else {
+             $query->whereRaw('1 = 0'); // else dont show any files at all
         }
 
         if ($type === 'active') {
