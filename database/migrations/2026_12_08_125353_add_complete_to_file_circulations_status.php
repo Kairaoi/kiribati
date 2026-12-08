@@ -35,7 +35,7 @@ return new class extends Migration
                                     'Complete',
                                     'Closed',
                                     'Filed'
-                    ]);
+                    ])->default('pending')->change();
         });
     }
 

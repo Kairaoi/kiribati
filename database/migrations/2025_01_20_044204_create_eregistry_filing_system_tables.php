@@ -248,7 +248,6 @@ class CreateEregistryFilingSystemTables extends Migration
                                     'Pending HOD Signature',
                                     'Signature Cancelled',
                                     'Pending SRO Review',
-                                    'Complete',
                                     'Closed',
                                     'Filed'
                     ]);
