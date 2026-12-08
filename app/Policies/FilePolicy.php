@@ -91,7 +91,7 @@ class FilePolicy
            ($file->status === 'Dispatched' || 
             $file->status === 'Pending Dispatch' || 
             $file->status === 'Pending Action' ||
-            $file->status === 'Cancelled') 
+            $file->status === 'Cancelled' ) 
             )
         {
            return true;
@@ -104,6 +104,7 @@ class FilePolicy
                                                       'Approved', 
                                                       'Cancelled',
                                                       'Signature Cancelled',
+                                                      'Complete'
                                 ])->exists()
         ) {
             return true;

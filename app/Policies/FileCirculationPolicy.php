@@ -52,7 +52,10 @@ class FileCirculationPolicy
         }
 
         if (($fileCirculation->status === 'Pending SRO Review' ||
-            $fileCirculation->status === 'Reviewed') && 
+            $fileCirculation->status === 'Reviewed' ||
+            $fileCirculation->status === 'Complete' ||
+            $fileCirculation->status === 'Closed' ||
+            $fileCirculation->status === 'Filed') && 
             $fileCirculation->to_organisation_id === $user->organisation_id &&
             ($fileCirculation->created_by === $user->id|| 
             $user->hasRole(['registry', 'review-officer', 'sro']) || 
@@ -83,7 +86,7 @@ class FileCirculationPolicy
      */
     public function viewAssignments(User $user, FileCirculation $fileCirculation): bool
     {
-        if ( ($user->hasRole('registry') || $user->hasRole('review-officer') || $fileCirculation->reviewed_by === $user->id) && 
+        if ( ($user->hasRole('registry') || $user->hasRole('review-officer') || $fileCirculation->reviewed_by === $user->id) || $user->hasRole('sro') && 
             $fileCirculation->to_organisation_id === $user->organisation_id &&
             $fileCirculation->activeAssignments()
             ->where('is_active', true)

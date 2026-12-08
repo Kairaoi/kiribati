@@ -20,6 +20,7 @@
                 'Approved' => 'bg-emerald-100 text-emerald-700',
                 'UFS Approved' => 'bg-emerald-100 text-emerald-700',
                 'Reviewed' => 'bg-green-100 text-green-700',
+                'Complete' => 'bg-green-100 text-green-700',
                 'Pending Signature' => 'bg-red-100 text-red-700',
                 'Pending finalisation' => 'bg-red-100 text-red-700',
                 default => 'bg-gray-100 text-gray-600',
@@ -38,6 +39,7 @@
                 'Approved' => 'bg-emerald-100 text-emerald-700',
                 'UFS Approved' => 'bg-emerald-100 text-emerald-700',
                 'Reviewed' => 'bg-green-100 text-green-700',
+                'Complete' => 'bg-green-100 text-green-700',
 
                 default => 'bg-gray-100 text-gray-600',
             };
@@ -276,21 +278,25 @@
                                     {{ $circulation->review_comment ?? '-'  }}
                                 </p>
                             </div>  
-                            
                             @can('viewAssignments', $circulation)
-                                    <p class="text-sm text-gray-500">Assigned Officers</p>
-                                    @php
-                                        $visibleAssignments = $circulation?->activeAssignments ?? collect();
+                                <p class="text-sm text-gray-500">Assigned Officers</p>
 
-                                        if (! $canViewAllAssignments) {
-                                            $visibleAssignments = $visibleAssignments->where('officer_id', auth()->id());
-                                        }
-                                    @endphp
+                                @php
+                                    $user = auth()->user();
+                                    $visibleAssignments = $circulation->activeAssignments;
 
-                                    @if($circulation && $circulation->activeAssignments->isNotEmpty())
-                                        <div class="list-disc list-inside text-gray-900 text-sm font-semibold space-y-2">
-                                            @foreach($circulation->activeAssignments as $index => $assignment) 
-                                                @if(!$assignment->reassigned_from && ($assignment->officer->id == auth()->user()->id))
+                                    $canViewAllAssignments = $user->can('viewAllAssignments', $circulation)
+                                        || $user->hasAnyRole(['registry', 'review-officer', 'sro']);
+
+                                    if (! $canViewAllAssignments) {
+                                        $visibleAssignments = $visibleAssignments->where('officer_id', $user->id);
+                                    }
+                                @endphp
+
+                                @if ($visibleAssignments->isNotEmpty())
+                                    <div class="list-disc list-inside text-gray-900 text-sm font-semibold space-y-2">
+                                        @foreach ($visibleAssignments as $index => $assignment)
+                                            {{-- @if(!$assignment->reassigned_from) --}}
                                                     <div class="mt-1 flex justify-between items-start rounded-lg border border-gray-200 bg-white p-3 hover:shadow-sm transition">
                                                         <div>
                                                             <div class="text-gray-900 font-medium">
@@ -330,7 +336,6 @@
                                                                     </span>
                                                                 </div>
                                                             @endif
-
                                                             <div class="text-xs text-gray-600 bg-gray-50 px-2 py-1 rounded-md">
                                                                 Assigned By:
                                                                 <span class="font-medium text-gray-700">
@@ -339,13 +344,15 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                @endif
-                                            @endforeach
-                                        </div>
-                                    @else
-                                        <p class="text-sm text-gray-800 font-semibold">-</p>
-                                    @endif
+                                                {{-- @endif --}}
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <p class="text-sm text-gray-800 font-semibold">-</p>
+                                @endif
                             @endcan
+                            
+                            
                         </div>
                 @endcan
             @endif
@@ -961,7 +968,7 @@
                         @if($fileAssignment)
                             @can('reassign', $fileAssignment)
                                 <div class="w-full"> 
-                                    <form method="POST" action="{{ route('registry.file.reassign', $circulation->id) }}" class="mb-6 mt-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                                    <form method="POST" action="{{ route('registry.file.reassign', $circulation->id) }}" class="mb-6 mt-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm" x-data="{ selectedOption: '' }">
                                         @csrf
                                         @if($fileAssignment->reassigned_from === null)
                                             <div class="mb-4 font-semibold border-b pb-4">
@@ -970,7 +977,7 @@
                                                 </label>
                                                 <div class="mt-2 space-y-2">
                                                     <label class="flex items-center gap-2">
-                                                        <input type="radio" name="action" value="accepted" class="action-radio">
+                                                        <input type="radio" name="action" value="accepted" class="action-radio" x-model="selectedOption">
                                                         <span class="text-gray-700">Mark Received</span>
                                                     </label>
 
@@ -1038,8 +1045,12 @@
                                                 @enderror
                                         </div> --}}
                                         
-                                        <button type="submit"
-                                            class="bg-cyan-600 hover:bg-cyan-800 text-white font-semibold py-3 px-4 rounded-md shadow-sm transition duration-200">
+                                        <button
+                                            type="submit"
+                                            disabled
+                                            :disabled="selectedOption === ''"
+                                            class="bg-cyan-600 enabled:hover:bg-cyan-800 text-white font-semibold py-2 px-4 rounded-md shadow-sm transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                                        >
                                             Submit
                                         </button>
                                     </form>
