@@ -32,8 +32,8 @@ class TemporaryHodNotification extends Notification implements ShouldQueue
             ->greeting('Mauri ' . $notifiable->first_name . ',')
             ->line('You have been appointed temporary HOD of your division.')
             ->line('Division: ' . $division->name)
-            ->line('Start date: ' . $this->appointment->starts_at)
-            ->line('End date: ' . $this->appointment->ends_at);
+            ->line('Start date: ' . $this->appointment->starts_at->format('d M Y'))
+            ->line('End date: ' . $this->appointment->ends_at->format('d M Y'));
     }
 
     public function toArray(object $notifiable): array
