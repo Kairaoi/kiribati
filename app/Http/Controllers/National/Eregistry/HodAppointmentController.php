@@ -217,18 +217,18 @@ class HodAppointmentController extends Controller
                 new TemporaryHodNotification($hodAppointment)
         );
 
+        
         //notify Review Officer - email
-        // $reviewOfficer = User::role('review-officer')
-        //     ->where('organisation_id', auth()->user()->organisation_id)
-        //     ->where('is_active', true)
-        //     ->whereNotNull('email');
-        //     // ->find($validated['review_officer_id']);
+        $reviewOfficer = User::role('review-officer')
+            ->where('organisation_id', auth()->user()->organisation_id)
+            ->where('is_active', true)
+            ->whereNotNull('email');
 
-        // if ($reviewOfficer) {
-        //     $reviewOfficer->notify(
-        //          new ReviewOfficerHodNotification($hodAppointment)
-        //     );
-        // }
+        if ($reviewOfficer) {
+            $reviewOfficer->notify(
+                 new ReviewOfficerHodNotification($hodAppointment)
+            );
+        }
 
         return redirect()->route('registry.hod-appointments.index')->with('success', 'Appointment created successfully.');
 

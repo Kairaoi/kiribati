@@ -2,7 +2,7 @@
 
 namespace App\Notifications;
 
-use App\Models\National\Eregistry\FileCirculation;
+use App\Models\National\Eregistry\HodAppointment;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -13,10 +13,9 @@ class ReviewOfficerHodNotification extends Notification implements ShouldQueue
     use Queueable;
 
     public function __construct(
-        public FileCirculation $circulation
+        public HodAppointment $appointment
     ) {
     }
-
 
     public function via(object $notifiable): array
     {
@@ -25,37 +24,24 @@ class ReviewOfficerHodNotification extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $file = $this->circulation->file;
+        $division = $this->appointment->division;
 
         return (new MailMessage)
-            ->subject('File Pending Your Review')
+            ->subject('Appointed Head of Division (HOD)')
             ->greeting('Mauri ' . $notifiable->first_name . ',')
-            ->line('A file is pending your review in the Document Management System (DMS).')
-            ->line('Subject: ' . $file->subject)
-            ->action(
-                'Review File',
-                route('registry.files.show', 
-                      $this->circulation->file)
-            )
-            ->line(
-                'Please sign in to the DMS to receive and process the file.'
-            );
+            ->line('A temporary HOD is appointed for the division: ' . $division->name)
+            ->line('Temporary HOD: ' . $this->appointment->officer->name)
+            ->line('Start date: ' . $this->appointment->starts_at->format('d M Y'))
+            ->line('End date: ' . $this->appointment->ends_at->format('d M Y'))
+            ->line('Appointed by: ' . $this->appointment->appointedBy->name);
     }
 
     public function toArray(object $notifiable): array
     {
-        $file = $this->circulation->file;
-
         return [
-            'type' => 'file_pending_review',
-            'title' => 'File pending your review',
-            'message' => 'A circulated file is pending your review.',
-            'file_id' => $file->id,
-            'file_circulation_id' => $this->circulation->id,
-            'from_ministry' => $file->organisation?->name,
-            'subject' => $file->subject,
-            'url' => route('registry.files.show', 
-                           $this->circulation->file),
+            'message' => 'A temporary HOD as been set for the division:',
+            'division' => $this->appointment->division->name,
+            'officer' => $this->appointment->officer->name,
         ];
     }
 }

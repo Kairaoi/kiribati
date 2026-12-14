@@ -39,10 +39,9 @@ class TemporaryHodNotification extends Notification implements ShouldQueue
 
     public function toArray(object $notifiable): array
     {
-
         return [
-        'message' => 'You have been appointed as acting Head of Division.',
-        'appointment_id' => $this->appointment->id,
-    ];
+            'message' => 'You have been appointed as acting Head of Division.',
+            'appointment_id' => $this->appointment->id,
+        ];
     }
 }
