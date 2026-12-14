@@ -222,11 +222,13 @@ class HodAppointmentController extends Controller
         $reviewOfficer = User::role('review-officer')
             ->where('organisation_id', auth()->user()->organisation_id)
             ->where('is_active', true)
-            ->whereNotNull('email');
+            ->whereNotNull('email')
+            ->first();
+
 
         if ($reviewOfficer) {
             $reviewOfficer->notify(
-                 new ReviewOfficerHodNotification($hodAppointment)
+                new ReviewOfficerHodNotification($hodAppointment)
             );
         }
 
