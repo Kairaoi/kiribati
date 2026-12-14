@@ -36,18 +36,10 @@ class TemporaryHodNotification extends Notification implements ShouldQueue
 
     public function toArray(object $notifiable): array
     {
-        // $file = $this->appointment->file;
 
         return [
-            'type' => 'file_pending_review',
-            'title' => 'File pending your review',
-            'message' => 'A circulated file is pending your review.',
-            'file_id' => $file->id,
-            'file_appointment_id' => $this->appointment->id,
-            'from_ministry' => $file->organisation?->name,
-            'subject' => $file->subject,
-            'url' => route('registry.files.show', 
-                           $this->appointment->file),
-        ];
+        'message' => 'You have been appointed as acting Head of Division.',
+        'appointment_id' => $this->appointment->id,
+    ];
     }
 }

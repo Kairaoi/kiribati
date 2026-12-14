@@ -111,7 +111,6 @@ class CreateEregistryFilingSystemTables extends Migration
             $table->dateTime('starts_at');
             $table->dateTime('ends_at');
             $table->dateTime('revoked_at')->nullable();
-            $table->boolean('is_active')->default(true);
             $table->timestamps();
 
             $table->index(['division_id', 'revoked_at', 'starts_at'], 'hod_appointments_active_index');

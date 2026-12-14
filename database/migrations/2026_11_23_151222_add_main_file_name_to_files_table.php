@@ -23,7 +23,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('files', function (Blueprint $table) {
-            //
+            $table->dropColumn('main_file_name');
         });
     }
 };
