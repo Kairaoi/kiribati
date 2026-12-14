@@ -343,8 +343,6 @@ class FileTypeController extends Controller {
     public function destroy(FileType $fileType)
     {
         // $this->authorize('delete', $fileType);
-// 
-        // dd('ikai');
 
         if ($fileType->files()->exists()) {
             return redirect()

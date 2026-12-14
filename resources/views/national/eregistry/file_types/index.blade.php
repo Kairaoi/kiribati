@@ -35,7 +35,7 @@
 <div class="container mx-auto px-4 py-8 max-w-screen-2xl px-3 sm:px-6 lg:px-8 mt-1 rounded-md min-h-screen">
     <div class="mb-4 flex items-start justify-between">
         <div>
-            <h1 class="text-3xl font-bold text-gray-800">File Types</h1>
+            <h1 class="text-2xl font-bold text-gray-800">File Types</h1>
             <p class="text-gray-500 text-sm mt-2 mb-2">Manage file types used in file reference numbers:</p>
             
             {{-- <label class="block text-m text-slate-900"></label> --}}

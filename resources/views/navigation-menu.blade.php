@@ -463,6 +463,25 @@
 
                     @endhasanyrole
 
+                    @hasanyrole('hod')
+
+                        <a href="{{ route('registry.hod-appointments.index') }}"
+                        class="flex items-center gap-2 px-4 py-2.5 rounded-lg
+                                text-sm font-semibold transition
+                                {{ request()->routeIs('registry.hod-appointments.*')
+                                        ? 'bg-cyan-100 text-cyan-800'
+                                        : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900' }}">
+
+                            <i class="fa-solid fa-user w-4"></i>
+
+                            Temporary HOD
+
+                        </a>
+
+                    @endhasanyrole
+
+
+
                 </div>
 
             </div>

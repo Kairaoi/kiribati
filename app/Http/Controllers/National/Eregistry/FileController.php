@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\National\Eregistry\ExternalPartner;
 use App\Models\National\Eregistry\File;
 use App\Models\National\Eregistry\FileCirculation;
+use App\Models\National\Eregistry\Division;
 use App\Models\National\Eregistry\Organisation;
+use App\Models\National\Eregistry\HodAppointment;
 use App\Models\National\Eregistry\OrganisationClosedFile;
 use App\Models\User;
 use App\Repositories\National\Eregistry\CategoryRepository;
@@ -16,10 +18,10 @@ use App\Repositories\National\Eregistry\FileCirculationRepository;
 use App\Repositories\National\Eregistry\FileRepository;
 use App\Repositories\National\Eregistry\FileTypeRepository;
 use App\Repositories\National\Eregistry\ExternalPartnerRepository;
-use App\Repositories\National\Eregistry\OrganisationTypeRepository;
 use App\Repositories\National\Eregistry\OrganisationRepository;
 use App\Repositories\National\Eregistry\UserRepository;
 use App\Repositories\National\Eregistry\FolderRepository;
+use App\Repositories\National\Eregistry\HodAppointmentRepository;
 use App\Services\FileReferenceService;
 use App\Services\FileActionService;
 use Illuminate\Http\Request;
@@ -44,7 +46,6 @@ class FileController extends Controller
     private $files;
     private $users;
     private $externalPartners;
-    private $organisation_types;
     private $organisations;
     private $file_types;
     private $divisions;
@@ -52,25 +53,25 @@ class FileController extends Controller
     private $dispatches;
     private $fileCirculations;
     private $folders;
+    private $hodAppointments;
 
     public function __construct(
         FileRepository $files,
         UserRepository $users,
         ExternalPartnerRepository $externalPartners,
         OrganisationRepository $organisations,
-        OrganisationTypeRepository $organisation_types,
         FileTypeRepository $file_types,
         CategoryRepository $categories,
         DivisionRepository $divisions,
         DispatchRepository $dispatches,
         FileCirculationRepository $fileCirculations,
         FolderRepository $folders,
+        HodAppointmentRepository $hodAppointments
     ) {
 
         $this->files = $files;
         $this->users = $users;
         $this->organisations = $organisations;
-        $this->organisation_types = $organisation_types;
         $this->externalPartners = $externalPartners;
         $this->file_types = $file_types;
         $this->divisions = $divisions;
@@ -78,6 +79,7 @@ class FileController extends Controller
         $this->dispatches = $dispatches;
         $this->fileCirculations = $fileCirculations;
         $this->folders = $folders;
+        $this->hodAppointments = $hodAppointments;
     }
 
     /**
@@ -439,7 +441,22 @@ class FileController extends Controller
         $hods = User::role('hod')
                     ->where('organisation_id', $organisationId)
                     ->get();
-        // dd($hods);
+          
+        $actingAppointments = $this->hodAppointments->activeForOrganisation($organisationId);
+
+        $permanentHodIds = Division::query()
+            ->where('organisation_id', $organisationId)
+            ->whereNotIn('id', $actingAppointments->pluck('division_id'))
+            ->whereNotNull('hod_id')
+            ->pluck('hod_id');
+
+        $hods = User::query()
+            ->where('organisation_id', $organisationId)
+            ->whereIn('id', $permanentHodIds->merge($actingAppointments->pluck('officer_id')))
+            ->orderBy('first_name')
+            ->orderBy('last_name')
+            ->get();
+        
 
         $reviewOfficer = User::role('review-officer')
                                 ->where('organisation_id', $organisationId)

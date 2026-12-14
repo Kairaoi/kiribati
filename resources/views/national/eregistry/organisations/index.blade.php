@@ -27,11 +27,11 @@
             </button>
         </div>
     @endif
-<div class="container mx-auto px-4 py-8 max-w-screen-2xl mx-auto px-3 sm:px-6 lg:px-8 mt-3 rounded-md min-h-screen ">
-    <h1 class="text-3xl font-bold text-gray-800">Organisations</h1>
+<div class="container mx-auto px-4 py-8 max-w-screen-2xl mx-auto px-3 sm:px-6 lg:px-8 rounded-md min-h-screen ">
+    <h1 class="text-2xl font-bold text-gray-800">Organisations</h1>
     <p class="text-gray-500 text-sm mt-2 mb-2">View all organisations registered in the DMS</p>
 
-    <div class="mb-4 flex justify-between">
+    <div class="mb-2 flex justify-between">
         <div>
             <select id="typeFilter" class="filter-input w-full border rounded-lg border-gray-600 bg-white px-4 py-2.5 text-sm text-cyan-900 shadow-sm transition duration-200 focus:border-cyan-500 focus:outline-none focus:ring-4 focus:ring-cyan-100 hover:border-cyan-400">                
                 <option value="">All Organisation</option>

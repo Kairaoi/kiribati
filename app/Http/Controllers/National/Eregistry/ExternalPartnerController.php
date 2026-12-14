@@ -10,7 +10,6 @@ use App\Repositories\National\Eregistry\OrganisationRepository;
 use App\Repositories\National\Eregistry\OrganisationTypeRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Yajra\DataTables\Facades\DataTables;
 

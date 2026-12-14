@@ -33,7 +33,7 @@
 <div class="container mx-auto px-4 py-8 max-w-screen-2xl mx-auto px-3 sm:px-6 lg:px-8 mt-1 rounded-md min-h-screen ">
     <div class="mb-4 flex items-start justify-between">
         <div>
-            <h1 class="text-3xl font-bold text-gray-800">External Partners</h1>
+            <h1 class="text-2xl font-bold text-gray-800">External Partners</h1>
             <p class="text-gray-500 text-sm mt-2 mb-2">Manage external partners within the ministry:</p>
         </div>
         
@@ -58,7 +58,7 @@
                     <th>Email</th>
                     <th>Phone</th>
                     <th>Status</th>
-                    <th class="w-29">Actions</th>
+                    <th class="w-29 no-export">Actions</th>
                 </tr>
             </thead>
             <tbody class="divide-y"></tbody> <!-- DataTable will populate this -->
@@ -312,7 +312,7 @@ $(document).ready(function() {
            
        },
        columns: [
-            { data: 'name', name:'external_partners.id'},
+            { data: 'name', name:'external_partners.name'},
             { data: 'uuid', visible: false },
             { data: 'organisation_type_name', name:'organisation_types.name'},
             { data: 'email', name:'external_partners.email'},

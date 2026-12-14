@@ -154,13 +154,13 @@ Route::group(['as' => 'registry.',
     Route::resource('dispatches', DispatchController::class);
     
     //HOD Temporary Assignments
+    Route::match(['get', 'post'], 'hod-appointments/datatables', [HodAppointmentController::class, 'getDataTables'])->name('hod-appointments.datatables');
     Route::resource('hod-appointments', HodAppointmentController::class);
-    Route::patch('hod-appointments/{appointment}/revoke', [HodAppointmentController::class, 'revokeHod'])->name('hod-appointments.revoke');
+    Route::patch('hod-appointments/{hod_appointment}/revoke', [HodAppointmentController::class, 'revokeHod'])->name('hod-appointments.revoke');
     
     // File Circulation Routes
     Route::resource('file-circulations', FileCirculationController::class);
-    Route::get('/file-circulations/review/index', [FileCirculationController::class, 'reviewIndex'])->name('file-circulations.review.index');
-
+    // Route::get('/file-circulations/review/index', [FileCirculationController::class, 'reviewIndex'])->name('file-circulations.review.index');
     Route::get('/file-circulations/{fileCirculation}/review', [FileCirculationController::class, 'reviewFile'])->name('file-circulations.review.file');
     Route::patch('/file-circulations/{fileCirculation}/receive', [FileCirculationController::class, 'receive'])->name('file-circulations.receive');
     Route::patch('/file-circulations/{fileCirculation}/store/complete', [FileCirculationController::class, 'storeComplete'])->name('file-circulations.store.complete');
@@ -173,10 +173,6 @@ Route::group(['as' => 'registry.',
 
     Route::post('/file-circulations/{fileCirculation}/ufs-approve', [UfsApprovalController::class, 'approve'])->name('ufs.approve');
     Route::post('/file-circulations/{fileCirculation}/ufs-reject', [UfsApprovalController::class, 'reject'])->name('ufs.reject');
-
-    Route::get('/file-circulations/{fileCirculation}/overlays/edit', [DocumentOverlayController::class, 'edit'])->name('overlays.edit');
-    Route::post('/file-circulations/{fileCirculation}/overlays/save', [DocumentOverlayController::class, 'save'])->name('overlays.save');
-    Route::post('/file-circulations/{fileCirculation}/overlays/finalize', [DocumentOverlayController::class, 'finalize'])->name('overlays.finalize');
 
     Route::prefix('file-circulations/{fileCirculation}')->group(function () {
         Route::post('/review', [FileAssignmentController::class, 'review'])->name('file.review');

@@ -7,16 +7,21 @@ use App\Repositories\National\Eregistry\DivisionRepository;
 use App\Repositories\National\Eregistry\OrganisationRepository;
 use App\Repositories\National\Eregistry\UserRepository;
 use App\Repositories\National\Eregistry\UnitRepository;
-use DB;
+use App\Repositories\National\Eregistry\HodAppointmentRepository;
 use Illuminate\Http\Request;
 use App\Http\Requests\National\Eregistry\DivisionUpdateRequest;
 use Illuminate\Support\Facades\Auth;
-use App\Models\National\Eregistry\Division;
-use App\Models\National\Eregistry\HodAppointment;
 use App\Models\User;
+use App\Models\National\Eregistry\HodAppointment;
+use App\Models\National\Eregistry\Division;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
+use Yajra\DataTables\Facades\DataTables;
+use Illuminate\Support\Facades\DB;
+use App\Notifications\ReviewOfficerHodNotification;
+use App\Notifications\TemporaryHodNotification;
 
 
 class HodAppointmentController extends Controller
@@ -24,20 +29,55 @@ class HodAppointmentController extends Controller
     private $divisions;
     private $organisations;
     private $users;
-    private $units;
+    private $hodAppointments;
 
     public function __construct(DivisionRepository $divisions, 
                                 OrganisationRepository $organisations,
                                 UserRepository $users,
-                                UnitRepository $units)
+                                UnitRepository $units,
+                                HodAppointmentRepository $hodAppointments)
     {
         $this->divisions = $divisions;
         $this->organisations = $organisations;
         $this->users = $users;
-        $this->units = $units;
+        $this->hodAppointments = $hodAppointments;
+
     }
 
-    
+        /**
+     * Get files for DataTables.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @return \Yajra\DataTables\DataTableAbstract
+     */
+    public function getDataTables(Request $request)
+    {
+        //  $this->authorize('viewAny', ExternalPartner::class);
+
+        $organisationId = Auth::user()->organisation_id;
+        $divisionId = Auth::user()->division_id;
+
+        $search = $request->get('search');
+
+        if (is_array($search)) {
+            $search = $search['value'];
+        }
+        $query = $this->hodAppointments->getForDataTable($organisationId, $divisionId, $search);
+        
+        return DataTables::of($query)->make(true);
+    }
+
+
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        // $this->authorize('viewAny', ExternalPartner::class);
+
+        return view('national.eregistry.hod_appointments.index');
+    }
+
 
     /**
      * Show the form for creating a new resource.
@@ -47,6 +87,7 @@ class HodAppointmentController extends Controller
     public function create()
     {
         // $this->authorize('create', Division::class);
+
         $user = auth()->user();
         
         $isRegistry = auth()->user()->hasRole('registry');
@@ -67,25 +108,21 @@ class HodAppointmentController extends Controller
             ->orderBy('last_name')
             ->get();
 
-        $currentAppointments = HodAppointment::query()
-            // ->active()
+        $currentAppointment = HodAppointment::query()
             ->with(['division', 'officer'])
-            ->whereHas('division', function ($query) use ($user, $isRegistry) {
-                $query->where('organisation_id', $user->organisation_id);
-
-                if (!$isRegistry) {
-                    $query->whereKey($user->division_id)
-                        ->where('hod_id', $user->id);
-                }
+            // ->active()
+            ->whereHas('division', function ($query) use ($user) {
+                $query->where('organisation_id', $user->organisation_id)
+                    ->whereKey($user->division_id)
+                    ->where('hod_id', $user->id);
             })
-            ->orderBy('ends_at')
-            ->get();
+            ->first();
 
-        return view('national.eregistry.hod_assignments.create', compact('divisions',
+        return view('national.eregistry.hod_appointments.create', compact('divisions',
                                                                    'isRegistry',
                                                                    'users',
                                                                    'user',
-                                                                   'currentAppointments'));
+                                                                   'currentAppointment'));
     }
 
 
@@ -121,12 +158,7 @@ class HodAppointmentController extends Controller
 
             'user_id' => ['required', 'integer'],
             'start_date' => ['bail', 'required', 'date_format:Y-m-d'],
-            'end_date' => [
-                'bail',
-                'required',
-                'date_format:Y-m-d',
-                'after_or_equal:start_date',
-            ],
+            'end_date' => ['bail', 'required','date_format:Y-m-d','after_or_equal:start_date',],
         ]);
 
         $divisionId = $isRegistry
@@ -143,6 +175,19 @@ class HodAppointmentController extends Controller
             abort_unless($headsDivision, 403);
         }
 
+        $hasOverlap = HodAppointment::query()
+            ->where('division_id', $divisionId)
+            ->whereNull('revoked_at')
+            ->whereDate('starts_at', '<=', $validated['end_date'])
+            ->whereDate('ends_at', '>=', $validated['start_date'])
+            ->exists();
+
+        if ($hasOverlap) {
+            throw ValidationException::withMessages([
+                'start_date' => 'The selected dates overlap an existing OIC HOD appointment for this division.',
+            ]);
+        }
+
         $officerIsEligible = User::query()
             ->whereKey($validated['user_id'])
             ->where('organisation_id', $user->organisation_id)
@@ -157,7 +202,7 @@ class HodAppointmentController extends Controller
             ]);
         }
 
-        HodAppointment::create([
+        $hodAppointment = HodAppointment::create([
             'division_id' => $divisionId,
             'officer_id' => $validated['user_id'],
             'appointed_by' => $user->id,
@@ -165,40 +210,29 @@ class HodAppointmentController extends Controller
             'ends_at' => Carbon::parse($validated['end_date'])->endOfDay(),
         ]);
 
-        return back()->with('success', 'Temporary HOD appointed successfully.');
+        //notify appointed officer - email
+        $appointedOfficer = $hodAppointment->officer;
 
-    }
-
-
-    public function revokeHod(Request $request, HodAppointment $appointment)
-    {
-        $user = $request->user();
-        $division = $appointment->division;
-
-        $isRegistry = $user->hasRole('registry');
-        $isPermanentHod = $user->hasRole('hod')
-            && (int) $division->hod_id === (int) $user->id
-            && (int) $division->id === (int) $user->division_id;
-
-        abort_unless(
-            $user->organisation_id
-                && (int) $division->organisation_id === (int) $user->organisation_id
-                && ($isRegistry || $isPermanentHod),
-            403
+        $appointedOfficer->notify(
+                new TemporaryHodNotification($hodAppointment)
         );
 
-        $revoked = HodAppointment::query()
-            ->whereKey($appointment->id)
-            ->active()
-            ->update(['revoked_at' => now()]);
+        //notify Review Officer - email
+        // $reviewOfficer = User::role('review-officer')
+        //     ->where('organisation_id', auth()->user()->organisation_id)
+        //     ->where('is_active', true)
+        //     ->whereNotNull('email');
+        //     // ->find($validated['review_officer_id']);
 
-        if (!$revoked) {
-            return back()->with('error', 'This temporary HOD appointment is no longer active.');
-        }
+        // if ($reviewOfficer) {
+        //     $reviewOfficer->notify(
+        //          new ReviewOfficerHodNotification($hodAppointment)
+        //     );
+        // }
 
-        return back()->with('success', 'Temporary HOD appointment revoked.');
+        return redirect()->route('registry.hod-appointments.index')->with('success', 'Appointment created successfully.');
+
     }
-
 
 
     /**
@@ -210,9 +244,7 @@ class HodAppointmentController extends Controller
     public function show(Division $division)
     {
 
-        // $this->authorize('view', $division);
-        $isRegistry = auth()->user()->hasRole('registry');
-        $isSystemAdmin = auth()->user()->hasRole('system-admin');
+      
         return view('national.eregistry.divisions.show', compact('division', 'isRegistry', 'isSystemAdmin'));
     }
 
@@ -225,24 +257,36 @@ class HodAppointmentController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function edit(Division $division)
+    public function edit(HodAppointment $hod_appointment)
     {
 
-        $this->authorize('create', Division::class);
+        $appointment = $hod_appointment;
+        $user = auth()->user();
         
-        $isSystemAdmin = auth()->user()->hasRole('system-admin');
+        $isRegistry = auth()->user()->hasRole('registry');
 
-        $user = Auth::user();
+        $divisions = $isRegistry
+            ? $this->divisions->listWithOrganisation(auth()->user()->organisation_id)
+            : collect();
 
-        $organisations = $isSystemAdmin ? $this->organisations->listMinistries() : collect();
+        $users = User::query()
+            ->withoutRole('hod')
+            ->where('organisation_id', $user->organisation_id)
+            ->where('is_active', true)
+            ->whereNotNull('division_id')
+            ->when(!$isRegistry, function ($query) use ($user) {
+                $query->where('division_id', $user->division_id);
+            })
+            ->orderBy('first_name')
+            ->orderBy('last_name')
+            ->get();
 
-        return view('national.eregistry.divisions.edit', compact('division',
-                                                                 'organisations',
-                                                                 'user',
-                                                                 'isSystemAdmin'                                                 
-                                                                ));
+        return view('national.eregistry.hod_appointments.edit', compact('divisions',
+                                                                   'isRegistry',
+                                                                   'users',
+                                                                   'user',
+                                                                   'appointment'));
     }
-
 
 
 
@@ -253,64 +297,124 @@ class HodAppointmentController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(DivisionUpdateRequest $request, Division $division)
+    public function update(Request $request, HodAppointment $hod_appointment)
     {
+        $user = $request->user();
+        $isRegistry = $user->hasRole('registry');
 
-        $validated = $request->validated();
+        // Check access to the appointment's current division before allowing a move.
+        $canUpdate = $hod_appointment->division()
+            ->where('organisation_id', $user->organisation_id)
+            ->when(!$isRegistry, function ($query) use ($user) {
+                $query->whereKey($user->division_id)
+                    ->where('hod_id', $user->id);
+            })
+            ->exists();
 
-        // Only system-admin can change these fields (if users insert values from the browser inspector tool)
-        if (!$request->user()->hasRole('system-admin')) {
-            unset($validated['organisation_id']);
-        }
+        abort_unless($canUpdate, 403);
 
-        $this->divisions->update($division, $validated);
-
-        return redirect()->route('registry.divisions.index')->with('success', 'Division updated.');
-    }
-
-    
-    public function assignHod(Division $division)
-    {
-        
-        $users = $this->users->getDivisionUsers($division->id);
-
-        return view('national.eregistry.divisions.assignHod', compact('division', 'users'));
-    }
-
-
-
-    public function updateHod(Request $request, Division $division)
-    {
         $validated = $request->validate([
-            'hod_id' => ['required', 'exists:users,id'],
+            'division_id' => $isRegistry
+                ? [
+                    'bail',
+                    'required',
+                    'integer',
+                    Rule::exists('divisions', 'id')
+                        ->where('organisation_id', $user->organisation_id),
+                ]
+                : ['exclude'],
+
+            'user_id' => ['bail', 'required', 'integer'],
+            'start_date' => ['bail', 'required', 'date_format:Y-m-d'],
+            'end_date' => [
+                'bail',
+                'required',
+                'date_format:Y-m-d',
+                'after_or_equal:start_date',
+            ],
         ]);
 
-        // Ensure the selected user belongs to this division
-        $user = User::where('division_id', $division->id)
-            ->findOrFail($validated['hod_id']);
+        $divisionId = $isRegistry
+            ? $validated['division_id']
+            : $user->division_id;
 
-        // Remove the HOD role from the previous HOD (if different)
-        if ($division->hod_id && $division->hod_id != $user->id) {
-            $previousHod = User::find($division->hod_id);
+        $startsAt = Carbon::parse($validated['start_date'])->startOfDay();
+        $endsAt = Carbon::parse($validated['end_date'])->endOfDay();
 
-            if ($previousHod) {
-                $previousHod->removeRole('hod');
+        DB::transaction(function () use (
+            $hod_appointment, $user, $isRegistry, $validated, $divisionId, $startsAt, $endsAt
+        ) {
+            // Serialize appointment changes for the selected division.
+            Division::query()
+                ->where('organisation_id', $user->organisation_id)
+                ->whereKey($divisionId)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $appointment = HodAppointment::query()
+                ->whereKey($hod_appointment->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Recheck access in case another request moved the appointment.
+            $canStillUpdate = $appointment->division()
+                ->where('organisation_id', $user->organisation_id)
+                ->when(!$isRegistry, function ($query) use ($user) {
+                    $query->whereKey($user->division_id)
+                        ->where('hod_id', $user->id);
+                })
+                ->exists();
+
+            abort_unless($canStillUpdate, 403);
+
+            $eligibleOfficer = User::query()
+                ->withoutRole('hod')
+                ->where('organisation_id', $user->organisation_id)
+                ->where('division_id', $divisionId)
+                ->where('is_active', true)
+                ->whereKey($validated['user_id'])
+                ->exists();
+
+            if (!$eligibleOfficer) {
+                throw ValidationException::withMessages([
+                    'user_id' => 'Select an active officer from this division who is not a permanent HOD.',
+                ]);
             }
-        }
 
-        // Assign the HOD role to the selected user
-        if (! $user->hasRole('hod')) {
-            $user->assignRole('hod');
-        }
+            $hasOverlap = HodAppointment::query()
+                ->where('division_id', $divisionId)
+                ->whereKeyNot($appointment->getKey())
+                ->whereNull('revoked_at')
+                ->where('starts_at', '<=', $endsAt)
+                ->where('ends_at', '>=', $startsAt)
+                ->exists();
 
-        // Update the division
-        $division->update([
-            'hod_id' => $user->id,
+            if ($hasOverlap) {
+                throw ValidationException::withMessages([
+                    'start_date' => 'The selected dates overlap another HOD appointment for this division.',
+                ]);
+            }
+
+            $appointment->division_id = $divisionId;
+            $appointment->officer_id = $validated['user_id'];
+            $appointment->starts_at = $startsAt;
+            $appointment->ends_at = $endsAt;
+            $appointment->save();
+        }, 3);
+
+        return redirect()->route('registry.hod-appointments.index')->with('success', 'HOD appointment updated successfully.');
+    }
+
+
+    public function revokeHod(HodAppointment $hod_appointment)
+    {
+        $hod_appointment->is_active = false;
+        $hod_appointment->revoked_at ??= now();
+        $hod_appointment->save();
+
+        return response()->json([
+            'message' => 'Appointment revoked successfully.'
         ]);
-
-        return redirect()
-            ->route('registry.divisions.index')
-            ->with('success', 'Head of Division assigned successfully.');
     }
 
 
@@ -320,15 +424,14 @@ class HodAppointmentController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function destroy(HodAppointment $hod_appointment)
     {
-        // if (!Auth::user()->can('division.delete')) {
-        //     abort(403, 'Unauthorized action.');
-        // }
+        // $this->authorize('delete', $fileType);
 
-        $division = $this->divisions->getById($id);
-        $this->divisions->delete($division);
+        $this->hodAppointments->deleteById($hod_appointment->id);
 
-        return redirect()->route('division.index')->with('message', 'division deleted successfully.');
+        return response()->json([
+            'message' => 'Appointment deleted successfully.',
+        ]);
     }
 }

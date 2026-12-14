@@ -46,102 +46,6 @@
 
             {{-- Actions --}}
             <div class="flex flex-wrap items-center gap-3">
-
-                {{-- Current Reviewer --}}
-                @role('registry')
-                    <a href="{{ route('registry.users.edit-review-officer') }}"
-                        class="group inline-flex items-center gap-3 min-h-[60px]
-                            px-4 py-2.5 border rounded-lg shadow-sm transition
-                            {{ $reviewOfficer
-                                    ? 'bg-white border-gray-200 hover:border-cyan-400 hover:bg-cyan-50'
-                                    : 'bg-red-50 border-red-200 hover:border-red-400' }}">
-                @else
-                    <div class="inline-flex items-center gap-3 min-h-[60px]
-                                px-4 py-2.5 border rounded-lg
-                                {{ $reviewOfficer
-                                    ? 'bg-gray-50 border-gray-200'
-                                    : 'bg-red-50 border-red-200' }}">
-                @endrole
-
-                    <span class="flex shrink-0 items-center justify-center w-9 h-9 rounded-full
-                                {{ $reviewOfficer
-                                    ? 'bg-cyan-100 text-cyan-700'
-                                    : 'bg-red-100 text-red-600' }}">
-
-                        <i aria-hidden="true"
-                            class="fa-solid {{ $reviewOfficer
-                                ? 'fa-user-check'
-                                : 'fa-circle-exclamation' }}"></i>
-                    </span>
-
-                    <div>
-                        <p class="text-xs font-medium text-gray-500">
-                            Current Reviewer
-                        </p>
-
-                        <p class="mt-0.5 text-sm font-semibold
-                                {{ $reviewOfficer ? 'text-gray-800' : 'text-red-700' }}">
-                            {{ $reviewOfficer?->name ?? 'Not assigned' }}
-                        </p>
-                    </div>
-
-                    @role('registry')
-                        <i aria-hidden="true"
-                            class="fa-solid fa-pen-to-square ml-2 text-xs text-gray-400
-                                group-hover:text-cyan-600 transition"></i>
-                    @endrole
-
-                @role('registry')
-                    </a>
-                @else
-                    </div>
-                @endrole
-
-
-                {{-- Secretary / SRO --}}
-                @role('registry|system-admin')
-                    <a href="{{ route('registry.users.edit-secretary') }}"
-                        class="group inline-flex items-center gap-3 min-h-[60px]
-                            px-4 py-2.5 border rounded-lg shadow-sm transition
-                            {{ $sro
-                                    ? 'bg-white border-gray-200 hover:border-cyan-400 hover:bg-cyan-50'
-                                    : 'bg-red-50 border-red-200 hover:border-red-400' }}">
-
-                        <span class="flex shrink-0 items-center justify-center w-9 h-9 rounded-full
-                                    {{ $sro
-                                        ? 'bg-cyan-100 text-cyan-700'
-                                        : 'bg-red-100 text-red-600' }}">
-
-                            <i aria-hidden="true"
-                                class="fa-solid {{ $sro
-                                    ? 'fa-user-tie'
-                                    : 'fa-circle-exclamation' }}"></i>
-                        </span>
-
-                        <div>
-                            <p class="text-xs font-medium text-gray-500">
-                                {{ $organisation->reviewer_title ?? 'Reviewer title not set' }}
-                            </p>
-
-                            <p class="mt-0.5 text-sm font-semibold
-                                    {{ $sro ? 'text-gray-800' : 'text-red-700' }}">
-                                {{ $sro?->name ?? 'Not assigned' }}
-                            </p>
-
-                            @unless($organisation->reviewer_title ?? null)
-                                <p class="text-xs text-red-600">
-                                    Contact System Administrator
-                                </p>
-                            @endunless
-                        </div>
-
-                        <i aria-hidden="true"
-                            class="fa-solid fa-pen-to-square ml-2 text-xs text-gray-400
-                                group-hover:text-cyan-600 transition"></i>
-                    </a>
-                @endrole
-
-                
                 {{-- Create File --}}
                 @role('registry')
                     <a href="{{ route('registry.files.create') }}"
@@ -155,6 +59,102 @@
                     </a>
                 @endrole
 
+                {{-- Current Reviewer --}}
+                @role('registry')
+                    <a href="{{ route('registry.users.edit-review-officer') }}"
+                        class="group inline-flex items-center gap-3 min-h-[60px]
+                            px-4 py-2.5 border rounded-lg shadow-sm transition
+                            {{ $reviewOfficer
+                                ? 'bg-white border-gray-200 hover:border-cyan-400 hover:bg-cyan-50'
+                                : 'bg-red-50 border-red-200 hover:border-red-400' }}">
+                @else
+                    <div class="inline-flex items-center gap-3 min-h-[60px]
+                        px-4 py-2.5 border rounded-lg
+                        {{ $reviewOfficer
+                            ? 'bg-gray-50 border-gray-200'
+                            : 'bg-red-50 border-red-200' }}">
+                @endrole
+
+                    <span class="flex shrink-0 items-center justify-center w-9 h-9 rounded-full
+                        {{ $reviewOfficer
+                            ? 'bg-cyan-100 text-cyan-700'
+                            : 'bg-red-100 text-red-600' }}">
+
+                        <i aria-hidden="true"
+                            class="fa-solid {{ $reviewOfficer
+                                ? 'fa-user-check'
+                                : 'fa-circle-exclamation' }}">
+                        </i>
+                    </span>
+
+                    <div>
+                        <p class="text-xs font-medium text-gray-500">
+                            Current Reviewer
+                        </p>
+
+                        <p class="mt-0.5 text-sm font-semibold
+                            {{ $reviewOfficer ? 'text-gray-800' : 'text-red-700' }}">
+                            {{ $reviewOfficer?->name ?? 'Not assigned' }}
+                        </p>
+                    </div>
+
+                    @role('registry')
+                        <i aria-hidden="true"
+                            class="fa-solid fa-pen-to-square ml-2 text-xs text-gray-400
+                                group-hover:text-cyan-600 transition">
+                        </i>
+                    @endrole
+
+                @role('registry')
+                    </a> 
+                @else
+                    </div>
+                @endrole
+
+                {{-- Secretary / SRO --}}
+                @role('registry|system-admin')
+                    <a href="{{ route('registry.users.edit-secretary') }}"
+                        class="group inline-flex items-center gap-3 min-h-[60px]
+                            px-4 py-2.5 border rounded-lg shadow-sm transition
+                            {{ $sro
+                                ? 'bg-white border-gray-200 hover:border-cyan-400 hover:bg-cyan-50'
+                                : 'bg-red-50 border-red-200 hover:border-red-400' }}">
+
+                        <span class="flex shrink-0 items-center justify-center w-9 h-9 rounded-full
+                            {{ $sro
+                                ? 'bg-cyan-100 text-cyan-700'
+                                : 'bg-red-100 text-red-600' }}">
+
+                            <i aria-hidden="true"
+                                class="fa-solid {{ $sro
+                                    ? 'fa-user-tie'
+                                    : 'fa-circle-exclamation' }}">
+                            </i>
+                        </span>
+
+                        <div>
+                            <p class="text-xs font-medium text-gray-500">
+                                {{ $organisation->reviewer_title ?? 'Reviewer title not set' }}
+                            </p>
+
+                            <p class="mt-0.5 text-sm font-semibold
+                                {{ $sro ? 'text-gray-800' : 'text-red-700' }}">
+                                {{ $sro?->name ?? 'Not assigned' }}
+                            </p>
+
+                            @unless($organisation->reviewer_title ?? null)
+                                <p class="text-xs text-red-600">
+                                    Contact System Administrator
+                                </p>
+                            @endunless
+                        </div>
+
+                        <i aria-hidden="true"
+                            class="fa-solid fa-pen-to-square ml-2 text-xs text-gray-400
+                                group-hover:text-cyan-600 transition">
+                        </i>
+                    </a>
+                @endrole
 
             </div>
         </div>
@@ -183,92 +183,6 @@
                 @endif
             </nav>
         </div>
-        
-        {{-- @if(Auth::user()->hasRole(['registry']))
-            @if(request('type') === 'closed')
-                <div class="bg-gray-50 p-3 mb-6 mt-4 border-gray-200 rounded-md">
-                    <div class="grid grid-cols-2 md:grid-cols-6 gap-2 text-sm">
-                        <div>
-                            <label class="block mb-1 font-semibold">Type</label>
-                            <select id="initialtypeFilter"
-                                            class="w-full text-md border-gray-300 focus:ring-cyan-500 focus:border-cyan-500">
-                                <option value="all">All</option>
-                                <option value="dispatch">Dispatched</option>
-                                <option value="received">Received</option>
-                                <option value="internal">Internal</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block mb-1 font-semibold">Registered Organisation</label>
-                            <select id="organisationFilter"
-                                    name="organisation"
-                                    class="w-full text-md border-gray-300 focus:ring-cyan-500 focus:border-cyan-500">
-                                <option value="">All</option>
-                                @foreach ($organisations as $org)
-                                    <option value="{{ $org->id }}">{{ $org->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block mb-1 font-semibold">External Partners</label>
-                            <select id="partnerFilter"
-                                    name="partner"
-                                    class="w-full text-md border-gray-300 focus:ring-cyan-500 focus:border-cyan-500">
-                                <option value="">All</option>
-                                @foreach ($externalPartners as $par)
-                                    <option value="{{ $par->id }}">{{ $par->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block mb-1 font-semibold">File Type</label>
-                            <select id="fileType"
-                                    name="organisation"
-                                    class="w-full text-md border-gray-300 focus:ring-cyan-500 focus:border-cyan-500">
-                                <option value="">All</option>
-                                @foreach ($file_types as $fileType)
-                                    <option value="{{ $fileType->id }}">{{ $fileType->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block mb-1 font-semibold">Category</label>
-                            <select id="category"
-                                    name="organisation"
-                                    class="w-full text-md border-gray-300 focus:ring-cyan-500 focus:border-cyan-500">
-                                <option value="">All</option>
-                                @foreach ($categories as $cat)
-                                    <option value="{{ $cat->id }}">{{ $cat->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block mb-1 font-semibold">From Date</label>
-                            <input type="date" id="dateFrom"
-                                   class="w-full text-md border-gray-300 focus:ring-cyan-500 focus:border-cyan-500">
-                        </div>
-
-                        <div>
-                            <label class="block mb-1 font-semibold">To Date</label>
-                            <input type="date" id="dateTo"
-                                    class="w-full text-md border-gray-300 focus:ring-cyan-500 focus:border-cyan-500">
-                        </div>
-
-                        <div class="flex items-end">
-                            <button id="reset-filters"
-                                class=" text-md font-semibold px-4 text-white rounded-md py-2.5 bg-cyan-500 hover:bg-cyan-600">
-                                Reset
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            @endif
-        @endif --}}
 
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-2">        
             <table id="filesTable" class="bg-gray-50 text-gray-800 text-sm divide-y divide-gray-200 stripe">
@@ -651,34 +565,6 @@
                     ]
                 })
 
-                  // Reload table when initial type changes
-                $('#initialtypeFilter').on('change', function() {
-                    table.ajax.reload();
-                }); 
-
-                $('#partnerFilter').on('change', function() {
-                    table.ajax.reload();
-                });
-
-                // Reload table when organisation changes
-                $('#organisationFilter').on('change', function() {
-                    table.ajax.reload();
-                });
-
-                $('#category').on('change', function() {
-                    table.ajax.reload();
-                });
-
-                $('#fileType').on('change', function() {
-                    table.ajax.reload();
-                });
-
-                // Reload table when date range changes
-                $('#dateFrom, #dateTo').on('change', function() {
-                    table.ajax.reload();
-                });
-
-
             });
 
                 // Handle delete action
@@ -708,7 +594,6 @@
                 return {
                     'registry.files.show': "{{ route('registry.files.show', ':uuid') }}".replace(':uuid', id),
                     'registry.files.edit': "{{ route('registry.files.edit', ':uuid') }}".replace(':uuid', id),
-                    'registry.file-circulations.edit': "{{ route('registry.file-circulations.edit', ':circulation_id') }}".replace(':circulation_id', circulation_id),
                     'registry.files.destroy': "{{ route('registry.files.destroy', ':uuid') }}".replace(':uuid', id),
                 }[name];
             }

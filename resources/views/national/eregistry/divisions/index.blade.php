@@ -34,7 +34,7 @@
 <div class="container mx-auto px-4 py-8 max-w-screen-2xl mx-auto px-3 sm:px-6 lg:px-8 mt-3 rounded-md min-h-screen ">
     <div class="mb-4 flex items-start justify-between">
         <div>
-            <h1 class="text-3xl font-bold tracking-wide">Divisions</h1>
+            <h1 class="text-2xl font-bold tracking-wide">Divisions</h1>
             <p class="mt-1 text-base text-gray-500">
                 View and manage all divisions in your organisation.
             </p>
@@ -313,18 +313,24 @@ $(document).ready(function() {
                 render(data, type, row) {
 
                     let actions = `
-                        <a href="/registry/divisions/${row.uuid}" 
-                            class="text-purple-600 hover:text-purple-800 transition ms-3">
+                        <a href="/registry/divisions/${row.uuid}"
+                            class="inline-flex items-center px-3 py-1.5 text-xs font-medium
+                                text-gray-700 bg-gray-100 hover:bg-gray-200
+                                rounded-md transition">
                             View
                         </a>
 
-                        <a href="/registry/divisions/${row.uuid}/edit" 
-                            class="text-blue-600 hover:text-blue-800 transition ms-3">
+                        <a href="/registry/divisions/${row.uuid}/edit"
+                            class="inline-flex items-center px-3 py-1.5 text-xs font-medium
+                                text-blue-700 bg-blue-100 hover:bg-blue-200
+                                rounded-md transition ms-1">
                             Edit
                         </a>
 
-                        <a href="/registry/divisions/${row.uuid}/assign-hod" 
-                            class="text-emerald-600 hover:text-emerald-800 transition ms-3">
+                        <a href="/registry/divisions/${row.uuid}/assign-hod"
+                            class="inline-flex items-center px-3 py-1.5 text-xs font-medium
+                                text-green-700 bg-green-100 hover:bg-green-200
+                                rounded-md transition ms-1">
                             Assign HOD
                         </a>
                     `;
